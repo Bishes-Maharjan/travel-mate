@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: travelmate-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: travelmate
+      POSTGRES_PASSWORD: travelmate_pass
+      POSTGRES_DB: travelmate
+    ports:
+      - "5432:5432"
+    volumes:
+      - travelmate_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U travelmate -d travelmate"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  travelmate_pgdata:

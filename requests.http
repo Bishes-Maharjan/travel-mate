@@ -1,0 +1,268 @@
+@baseUrl = http://localhost:5000/api
+@token = REPLACE_WITH_TRAVELER_JWT
+@adminToken = REPLACE_WITH_ADMIN_JWT
+
+### Health Check
+GET {{baseUrl}}/health
+
+### Metadata Options (Interests & Activities)
+GET {{baseUrl}}/meta/options
+
+### Register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Sita Gurung",
+  "email": "sita@example.com",
+  "password": "Password1"
+}
+
+### Login (Traveler)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "demo@travelmate.com",
+  "password": "Demo@1234"
+}
+
+### Login (Admin)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@travelmate.com",
+  "password": "Admin@123"
+}
+
+### Get Current User
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### Get Preferences
+GET {{baseUrl}}/preferences
+Authorization: Bearer {{token}}
+
+### Save Preferences
+PUT {{baseUrl}}/preferences
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "budgetMin": 15000,
+  "budgetMax": 55000,
+  "durationDays": 5,
+  "interests": ["Mountain Views", "Trekking"],
+  "activities": ["Hiking", "Sunrise Viewing"],
+  "travelStyle": "STANDARD",
+  "preferredMonth": 10
+}
+
+### List Destinations
+GET {{baseUrl}}/destinations?category=NATURE
+
+### Get Destination by ID
+GET {{baseUrl}}/destinations/1
+
+### List Packages (Search & Filter)
+GET {{baseUrl}}/packages?q=Pokhara&minPrice=10000&maxPrice=40000&page=1&limit=10
+
+### Get Package Detail (with Departures)
+GET {{baseUrl}}/packages/1
+
+### Get Ranked Recommendations
+POST {{baseUrl}}/recommendations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "travelers": 2
+}
+
+### List My Itineraries
+GET {{baseUrl}}/itineraries
+Authorization: Bearer {{token}}
+
+### Create Itinerary
+POST {{baseUrl}}/itineraries
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "packageId": 1,
+  "title": "Pokhara Spring Plan"
+}
+
+### Get Itinerary
+GET {{baseUrl}}/itineraries/1
+Authorization: Bearer {{token}}
+
+### Add Itinerary Item
+POST {{baseUrl}}/itineraries/1/items
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "dayNumber": 1,
+  "title": "Phewa Lake Evening Walk",
+  "notes": "Sunset near Lakeside"
+}
+
+### Update Itinerary Item
+PUT {{baseUrl}}/itineraries/1/items/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "dayNumber": 1,
+  "title": "Phewa Lake Boat & Walk",
+  "notes": "Visit Tal Barahi"
+}
+
+### Delete Itinerary Item
+DELETE {{baseUrl}}/itineraries/1/items/1
+Authorization: Bearer {{token}}
+
+### Delete Itinerary
+DELETE {{baseUrl}}/itineraries/1
+Authorization: Bearer {{token}}
+
+### Create Booking
+POST {{baseUrl}}/bookings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "departureId": 1,
+  "travelers": 1,
+  "contactPhone": "9841234567",
+  "notes": "Vegetarian meals"
+}
+
+### List My Bookings
+GET {{baseUrl}}/bookings
+Authorization: Bearer {{token}}
+
+### Get Booking by ID
+GET {{baseUrl}}/bookings/1
+Authorization: Bearer {{token}}
+
+### Cancel Booking
+PATCH {{baseUrl}}/bookings/1/cancel
+Authorization: Bearer {{token}}
+
+### Admin: Dashboard Stats
+GET {{baseUrl}}/admin/stats
+Authorization: Bearer {{adminToken}}
+
+### Admin: List Destinations
+GET {{baseUrl}}/admin/destinations
+Authorization: Bearer {{adminToken}}
+
+### Admin: Create Destination
+POST {{baseUrl}}/admin/destinations
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Ghandruk",
+  "description": "Traditional Gurung village overlooking Annapurna South and Machapuchare.",
+  "category": "CULTURE",
+  "region": "Gandaki",
+  "activities": ["Hiking", "Village Homestay", "Sunrise Viewing"],
+  "imageUrl": "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80",
+  "isActive": true
+}
+
+### Admin: Update Destination
+PUT {{baseUrl}}/admin/destinations/1
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Pokhara",
+  "description": "Lakeside adventure hub framed by the Annapurna massif and serene Phewa Lake.",
+  "category": "NATURE",
+  "region": "Gandaki",
+  "activities": ["Boating", "Paragliding", "Sunrise Viewing", "Hiking", "Cycling"],
+  "imageUrl": "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80",
+  "isActive": true
+}
+
+### Admin: Soft Delete Destination
+DELETE {{baseUrl}}/admin/destinations/13
+Authorization: Bearer {{adminToken}}
+
+### Admin: List Packages
+GET {{baseUrl}}/admin/packages
+Authorization: Bearer {{adminToken}}
+
+### Admin: Create Package
+POST {{baseUrl}}/admin/packages
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "destinationId": 1,
+  "title": "Pokhara Short Retreat",
+  "description": "2-day peaceful lakeside getaway.",
+  "pricePerPerson": 12000,
+  "durationDays": 2,
+  "inclusions": ["Hotel", "Breakfast"],
+  "interests": ["Mountain Views"],
+  "activities": ["Boating"],
+  "travelStyle": "BUDGET",
+  "seasonMonths": [3, 4, 10, 11],
+  "isActive": true
+}
+
+### Admin: Add Departure
+POST {{baseUrl}}/admin/packages/1/departures
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "startDate": "2027-04-15T00:00:00.000Z",
+  "capacity": 12
+}
+
+### Admin: Update Departure
+PUT {{baseUrl}}/admin/packages/1/departures/1
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "startDate": "2027-04-16T00:00:00.000Z",
+  "capacity": 14
+}
+
+### Admin: Delete Departure
+DELETE {{baseUrl}}/admin/packages/1/departures/40
+Authorization: Bearer {{adminToken}}
+
+### Admin: List Bookings
+GET {{baseUrl}}/admin/bookings?status=PENDING
+Authorization: Bearer {{adminToken}}
+
+### Admin: Update Booking Status
+PATCH {{baseUrl}}/admin/bookings/1/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "CONFIRMED"
+}
+
+### Admin: List Users
+GET {{baseUrl}}/admin/users
+Authorization: Bearer {{adminToken}}
+
+### Admin: Toggle User Active
+PATCH {{baseUrl}}/admin/users/2/active
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "isActive": true
+}

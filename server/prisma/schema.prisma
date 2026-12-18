@@ -1,0 +1,165 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  TRAVELER
+  ADMIN
+}
+
+enum TravelStyle {
+  BUDGET
+  STANDARD
+  LUXURY
+}
+
+enum DestinationCategory {
+  NATURE
+  CULTURE
+  ADVENTURE
+  RELIGIOUS
+  CITY
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           Int         @id @default(autoincrement())
+  name         String
+  email        String      @unique
+  passwordHash String
+  role         Role        @default(TRAVELER)
+  isActive     Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+
+  preference   Preference?
+  bookings     Booking[]
+  itineraries  Itinerary[]
+
+  @@index([role, isActive])
+}
+
+model Preference {
+  id             Int         @id @default(autoincrement())
+  userId         Int         @unique
+  budgetMin      Int
+  budgetMax      Int
+  durationDays   Int
+  interests      String[]
+  activities     String[]
+  travelStyle    TravelStyle
+  preferredMonth Int?
+
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Destination {
+  id          Int                 @id @default(autoincrement())
+  name        String              @unique
+  description String
+  category    DestinationCategory
+  region      String
+  activities  String[]
+  imageUrl    String
+  isActive    Boolean             @default(true)
+  createdAt   DateTime            @default(now())
+
+  packages    Package[]
+
+  @@index([category, isActive])
+}
+
+model Package {
+  id             Int         @id @default(autoincrement())
+  destinationId  Int
+  title          String
+  description    String
+  pricePerPerson Int
+  durationDays   Int
+  inclusions     String[]
+  interests      String[]
+  activities     String[]
+  travelStyle    TravelStyle
+  seasonMonths   Int[]
+  isActive       Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+
+  destination    Destination @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  departures     Departure[]
+  itineraries    Itinerary[]
+
+  @@index([destinationId, isActive])
+  @@index([travelStyle, isActive])
+  @@index([pricePerPerson])
+}
+
+model Departure {
+  id        Int       @id @default(autoincrement())
+  packageId Int
+  startDate DateTime
+  capacity  Int
+  booked    Int       @default(0)
+
+  package   Package   @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  bookings  Booking[]
+
+  @@index([packageId, startDate])
+}
+
+model Booking {
+  id           Int           @id @default(autoincrement())
+  userId       Int
+  departureId  Int
+  itineraryId  Int?
+  travelers    Int
+  totalPrice   Int
+  status       BookingStatus @default(PENDING)
+  contactPhone String
+  notes        String?
+  createdAt    DateTime      @default(now())
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  departure    Departure     @relation(fields: [departureId], references: [id], onDelete: Restrict)
+  itinerary    Itinerary?    @relation(fields: [itineraryId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([departureId, status])
+  @@index([status])
+}
+
+model Itinerary {
+  id        Int             @id @default(autoincrement())
+  userId    Int
+  packageId Int
+  title     String
+  createdAt DateTime        @default(now())
+
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  package   Package         @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  items     ItineraryItem[]
+  bookings  Booking[]
+
+  @@index([userId, createdAt])
+}
+
+model ItineraryItem {
+  id          Int       @id @default(autoincrement())
+  itineraryId Int
+  dayNumber   Int
+  title       String
+  notes       String?
+  sortOrder   Int       @default(0)
+
+  itinerary   Itinerary @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
+
+  @@index([itineraryId, dayNumber, sortOrder])
+}
